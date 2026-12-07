@@ -207,9 +207,11 @@ jobs:
 
   # A tag such as v0.6.1 (or v0.7.0-beta.1) publishes the checked packages and the
   # signed update announcement to the public releases repository (docs/phat-hanh.md).
+  # While the Mac app is not published (PUBLISH_MAC false), a Mac test machine GitHub
+  # could not hand out (cancelled) does not hold back the Windows release; a failed test does.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test, windows-installer, windows-installer-check, mac-dmg, mac-dmg-check]
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.test.result != 'failure' && needs.windows-installer-check.result == 'success'
+    needs: [test, windows-installer, windows-installer-check]
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
